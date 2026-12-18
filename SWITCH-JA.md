@@ -1,10 +1,12 @@
 # LocalVersionMatch — Switch 1 送信版（実験版）
 
+[English](SWITCH-EN.md) · 日本語
+
 自分で利用する権利のある Switch 1 の公式更新データ専用。送信側に更新をインストールする必要はありません。ゲーム本編、DLC、分割NSP、NSZ、複数台への同時配信には対応しません。Build 4 でアプレットから起動し、Switch 2 への転送完了を1例確認しました。旧 .lvm は読み込みません。通信ログは sdmc:/updates/LocalVersionMatch.log に追記します。
 
 ## 初回と更新ファイルの準備
 
-1. ZIP をPCで展開し、Python 3.12 以降で展開先のフォルダを開きます。
+1. ソースZIPをPCで展開し、Python 3.12 以降を用意します。ソースZIPにNROは含まれません。devkitPro の Switch 開発環境で、prepare.py があるフォルダから `make -C native` を実行してください。
 2. 元プロジェクトと同じく、自分の環境の prod.keys と Switch 1 のファームウェア（ZIPまたは展開フォルダ）が必要です。同梱していません。他人に渡したりログに貼ったりしないでください。
 3. 次の例でパスを実際のものに変更して実行します。無線アダプターや Linux の ldn は不要です。
 
@@ -17,7 +19,7 @@ python prepare.py "D:/updates/game.nsp" --keys "D:/private/prod.keys" --firmware
 
 ## SDカードの配置
 
-- sdmc:/switch/LocalVersionMatch/LocalVersionMatch.nro（ZIP内の native/LocalVersionMatch.nro）
+- sdmc:/switch/LocalVersionMatch/LocalVersionMatch.nro（ビルドした native/LocalVersionMatch.nro）
 - sdmc:/updates/game.nsp
 - sdmc:/updates/game.nsp.lvm4
 
@@ -26,7 +28,7 @@ python prepare.py "D:/updates/game.nsp" --keys "D:/private/prod.keys" --firmware
 ## 使い方
 
 1. 受信側で対象ゲームの＋メニューから「ソフトの更新」→「近くの人とバージョンをそろえる」を開き、グループを作成します。
-2. 送信側のHomebrew MenuでNROを起動し、上下とAで更新ファイルを選びます。全体のSHA-256照合には時間がかかります。
+2. 送信側でアルバムからHomebrew Menuをアプレットモードで開き、NROを起動し、上下とAで更新ファイルを選びます。全体のSHA-256照合には時間がかかります。
 3. 同じタイトルIDのグループを選び、Aで参加します。Yで再検索、Bで戻るか中止、＋で終了します。送信中は両方の本体を起動したままにします。
 4. 受信側に Updater が表示されたら開始します。受信側で完了表示、バージョン、ゲーム起動を確認してください。送信側はインストールの成功を判定しません。
 
