@@ -8,3 +8,12 @@ __pycache__/
 *.zip
 *.log
 switch/firmware/
+*.lvm
+native/build/
+native/*.nro
+native/*.elf
+native/*.nacp
+native/*.map
+*.lvm4
+Build4-SD/
+*.nro

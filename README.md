@@ -1,5 +1,13 @@
 # LocalVersionMatch
 
+## Switch 1 homebrew sender (Build 4)
+
+[日本語の導入手順・ビルド方法](SWITCH-JA.md)
+
+This fork adds a native Switch 1 sender. Prepare a matching `.nsp.lvm4` index on a PC with `prepare.py`, then run `make -C native` with devkitPro to build the NRO. A Switch 1 to Switch 2 transfer reached session completion in applet mode. Installation on the receiver has not been independently verified. Only use updates you are authorized to share. Never upload keys, firmware, packages or generated indexes.
+
+## Original Linux version
+
 Send or dump an official Switch 1 game update `.nsp` over an unmodified Nintendo Switch / Switch 2 wirelessly using **Match Version with Local Users**
 
 ## Requirements
