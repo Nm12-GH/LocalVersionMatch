@@ -30,6 +30,14 @@ static inline U64 read64(const Byte *p) {
 static inline bool valid_range(U64 off,U64 len,U64 size) {
     return off>=16 && off<size && len && len<=size-off;
 }
+// Content requests seek directly to indexed offsets. Only read the magic here.
+static inline bool matches_nsp(FILE *f,U64 expected){
+    char magic[4];
+    if(fread(magic,1,sizeof magic,f)!=sizeof magic || memcmp(magic,"PFS0",4)) return false;
+    if(fseeko(f,0,SEEK_END)!=0) return false;
+    int64_t size=ftello(f);
+    return size>=0 && (U64)size==expected;
+}
 static bool load_index(FILE *f,Package *p) {
     Header *h=&p->h;
     if(fread(h,1,sizeof *h,f)!=sizeof *h || memcmp(h->magic,"LVM4",4) ||

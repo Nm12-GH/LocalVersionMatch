@@ -1,10 +1,12 @@
 # LocalVersionMatch
 
-## Switch 1 homebrew sender (Build 4)
+## Switch 1 homebrew sender (Build 6)
 
 [English setup and build guide](SWITCH-EN.md) · [日本語の導入手順・ビルド方法](SWITCH-JA.md)
 
-This fork adds a native Switch 1 sender. Prepare a matching `.nsp.lvm4` index on a PC with `prepare.py`, then run `make -C native` with devkitPro to build the NRO. A Switch 1 to Switch 2 transfer reached session completion in applet mode. Installation on the receiver has not been independently verified. Only use updates you are authorized to share. Never upload keys, firmware, packages or generated indexes.
+[Download Build 6](https://github.com/Nm12-GH/LocalVersionMatch/releases/tag/build-6) · [Build 4](https://github.com/Nm12-GH/LocalVersionMatch/releases/tag/build-4)
+
+Build 6 reads the NSP directory on Switch 1 and reuses matching `.lvm4` files. If the exact update is already installed, the sender can also try the console's delivery service. This experimental path still needs hardware testing. For an uninstalled update with no matching index, run `prepare.py` on a PC first. Only share updates you are authorized to distribute. Keep keys, firmware, packages and indexes private.
 
 ## Original Linux version
 

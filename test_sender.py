@@ -61,6 +61,13 @@ def test(root, disconnect=False):
         idx.write_bytes(bad)
         assert subprocess.run(cmd, timeout=5).returncode == 2
     idx.write_bytes(raw)
+    original = nsp.read_bytes()
+    for bad in (original[:-1], b"BAD!" + original[4:]):
+        nsp.write_bytes(bad)
+        assert subprocess.run(cmd, timeout=5).returncode == 2
+    # A different full-file digest must not block opening a same-size archive.
+    nsp.write_bytes(original)
+    idx.write_bytes(raw[:20] + bytes(32) + raw[52:])
     with socket.socket() as listener:
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         listener.settimeout(6)

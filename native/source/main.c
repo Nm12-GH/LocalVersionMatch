@@ -10,6 +10,7 @@ static Package pkg;
 static Byte buffer[262144];
 static PadState pad;
 static bool exiting;
+static const char *profile_source;
 static u64 keys(void){
     if(exiting || !appletMainLoop()){ exiting=true; return 0; }
     padUpdate(&pad);
@@ -35,21 +36,7 @@ static bool check(const char *stage,Result r){
     printf("\n%s: 0x%08X\n",stage,r);
     return false;
 }
-static bool verify(FILE *f){
-    Sha256Context ctx;
-    Byte hash[32];
-    sha256ContextCreate(&ctx);
-    U64 done=0;
-    while(done<pkg.h.size){
-        size_t n=pkg.h.size-done>sizeof buffer?sizeof buffer:pkg.h.size-done;
-        if(cancelled() || fread(buffer,1,n,f)!=n || (!done && memcmp(buffer,"PFS0",4))) return false;
-        sha256ContextUpdate(&ctx,buffer,n);
-        done+=n;
-        progress("Checking NSP",done,pkg.h.size);
-    }
-    sha256ContextGetHash(&ctx,hash);
-    return fgetc(f)==EOF && !ferror(f) && !memcmp(hash,pkg.h.sha,32);
-}
+#include "device.h"
 static void title(const char *page){
     consoleClear();
     printf("\x1b[36m  LOCAL VERSION MATCH    /    %s\x1b[0m\n\n",page);
@@ -59,6 +46,7 @@ static int choose(const char *page,char **names,int count){
     for(;;){
         title(page);
         if(page[0]=='R') printf("  Title %016llX    Update %.16s\n\n",(unsigned long long)read64(pkg.h.info+8),pkg.h.display);
+        if(page[0]=='R') printf("  Build 6 / %s\n",profile_source);
         printf("  Up/Down  Select     A  Confirm     Y  Refresh     B  Back     +  Exit\n\n");
         if(!count) puts("  No matches. Check sdmc:/updates or create a group on the receiver.");
         for(int i=pos/14*14;i<count && i<pos/14*14+14;i++){
@@ -139,7 +127,7 @@ static void session(FILE *f){
         puts("Connecting to receiver..."); consoleUpdate(NULL);
         session_start=time(NULL);
         trace_file=fopen("sdmc:/updates/LocalVersionMatch.log","a");
-        TRACE("Session start / build 4 / game update only");
+        TRACE("Session start / build 6 / %s",profile_source);
         if(addr.addr!=net.nodes[0].ip_addr.addr && transfer(htonl(addr.addr),htonl(net.nodes[0].ip_addr.addr),f))
             puts("\nSession complete. Verify the version on the receiver.");
         else TRACE("Transfer incomplete or cancelled.");
@@ -149,18 +137,11 @@ static void session(FILE *f){
 }
 static void run(const char *name){
     char path[512];
-    title("VERIFY   /   B TO CANCEL");
-    snprintf(path,sizeof path,DIRNAME "/%s.lvm4",name);
-    FILE *idx=fopen(path,"rb");
-    if(!idx){ puts("Missing .nsp.lvm4. Run prepare.py first."); return; }
-    bool valid=load_index(idx,&pkg);
-    fclose(idx);
-    if(!valid){ puts("Invalid patch index."); return; }
+    title("OPEN UPDATE");
     snprintf(path,sizeof path,DIRNAME "/%s",name);
     FILE *f=fopen(path,"rb");
     if(!f){ puts("NSP open failed."); return; }
-    if(!verify(f)) puts("\nNSP verification cancelled or failed.");
-    else if(check("ldnInitialize",ldnInitialize(LdnServiceType_System))){
+    if(prepare_device(f,name) && check("ldnInitialize",ldnInitialize(LdnServiceType_System))){
         if(check("ldnOpenStation",ldnOpenStation())){
             session(f);
             ldnCloseStation();
